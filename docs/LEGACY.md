@@ -1,0 +1,5 @@
+# Legacy v4 compatibility
+
+The original v4.0 editor is retained in the full source checkout (`core`, `api`, `ui`, `workers`). It uses faster-whisper, rules, optional llama-cpp-python, local Web UI and the existing marker/export functions. Original [v4 release](https://github.com/juhjuhx/Davinci-AI-edit-plugins/releases/tag/v4.0.0) remains available. Existing configuration and cache format are unchanged. The 5.0 slim MAW ZIP does not include the legacy engine.
+
+In the full source checkout, prepare a virtual environment and install `requirements.txt`, then run `python smart_aroll.py legacy`. For legacy CLI options, see `python smart_aroll.py legacy --help`. FFmpeg and local models must be installed separately. faster-whisper supports CPU and supported CUDA configurations; do not infer Intel Vulkan or Apple Metal support. Stream-copy cuts may be constrained by keyframes. Edge-TTS needs a network connection. The historical v4 launcher terminates listeners on port 8888; the preview launcher no longer does this. Do not expose the server to untrusted networks.

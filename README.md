@@ -1,268 +1,80 @@
-<div align="center">
+<p align="center"><img src="docs/assets/hero.svg" alt="Smart A-Roll 5 — review speech, cut with confidence" width="100%"></p>
 
-# Smart A-Roll v4.0
+# Smart A-Roll 5
 
-**AI-powered A-Roll video editor — offline, local, free.**
+**Local-first talking-head rough cuts for DaVinci Resolve.** A single entry point for MAW-assisted transcription and semantic cleanup, reviewed timeline exchange, and the existing v4 editor when needed.
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://python.org)
-[![License](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](https://github.com/juhjuhx/Davinci-AI-edit-plugins)
-[![FFmpeg](https://img.shields.io/badge/FFmpeg-required-green?logo=ffmpeg&logoColor=white)](https://ffmpeg.org)
-[![Whisper](https://img.shields.io/badge/ASR-faster--whisper-important)](https://github.com/SYSTRAN/faster-whisper)
-[![DaVinci](https://img.shields.io/badge/DaVinci-Resolve%2018%2B-black?logo=davinciresolve&logoColor=white)](https://www.blackmagicdesign.com/products/davinciresolve)
+[繁體中文使用手冊](docs/README.zh-TW.md) · [Downloads](https://github.com/juhjuhx/Davinci-AI-edit-plugins/releases) · [Architecture](docs/ARCHITECTURE.md) · [Licensing](NOTICE.md)
 
-</div>
+> **5.0.0-beta.1 — preview.** The bridge and launcher have automated tests; real MAW + Resolve import, frame accuracy, BRAW/proxy relinking and GPU acceleration are not certified. Existing v4 remains available. This is a source-based distribution, not a native Resolve OFX or an embedded MAW editor.
 
----
+## What changes
 
-## Overview
+| Task | MAW workflow (recommended) | Legacy v4 |
+| --- | --- | --- |
+| Transcribe | Upstream local ASR; FireRed CPU baseline | faster-whisper + rules |
+| Review | MAW waveform, transcript, AI cleanup and gap editing | Existing Web UI and rules |
+| Handoff | Reviewed OTIO + SRT, new timeline | EDL/SRT/markers and rendered export |
+| Media safety | Source SHA256, path and interval checks, import receipt | Existing behavior |
+| Installation | Python stdlib bridge + separate MAW/Resolve | Separate Python dependencies |
 
-Smart A-Roll automates the boring part of talking-head video editing — finding and removing filler words, awkward pauses, repeated phrases, and NG takes. It runs **100% offline** on your own machine, using Whisper ASR + a rules engine + an optional local LLM.
+![Workflow: record, transcribe, review, validate, import](docs/assets/workflow.svg)
 
-![Interface Preview](docs/screenshot.svg)
+## Get started
 
----
+Download `Smart-A-Roll-5.0.0-beta.1-maw-bridge.zip` from Releases when published, or use the repository's preview branch. The ZIP contains the bridge, launcher, documentation and tests; it does not bundle MAW, Resolve, ASR models or the legacy Web UI.
 
-## Features
-
-| Category | Feature | Description |
-|----------|---------|-------------|
-| **Speech Recognition** | Whisper ASR | tiny to large-v3 models, GPU accelerated (CUDA/Metal/Vulkan) |
-| | Confidence Normalization | Sigmoid mapping for intuitive 0-1 scoring |
-| | VAD Filtering | Voice activity detection to skip silence regions |
-| **Rules Engine** | Filler Detection | 嗯/啊/呃/那個/然後/基本上 and more |
-| | Repeat Detection | Duplicate phrases within short time windows |
-| | Editing Cues | Clap detection, "cut/NG/重來" voice commands |
-| | Self-Correction | 不是/不對/我是說/應該是 patterns |
-| **LLM Verification** | Local LLM | Qwen2.5-0.5B GGUF via llama-cpp-python |
-| | Context-Aware | Reduces false positives from regex rules |
-| | GPU Fallback | Graceful CPU fallback if CUDA unavailable |
-| **Web UI** | Waveform Timeline | Color-coded segments (green = keep, red = cut) |
-| | Live Preview | Click timeline to view video frame |
-| | Razor Tool | Split segments with frame-aligned precision |
-| | Keyboard Shortcuts | Q/W cut, B razor, Alt+/- zoom |
-| | Draggable Panels | Customizable layout |
-| **DaVinci Integration** | Clip Coloring | Green = keep, Red = cut on timeline |
-| | Timeline Markers | Color-coded with AI reason annotations |
-| | Frame-Accurate | Automatic FPS sync from project settings |
-| **Export** | Stream Copy | Lossless concatenation in seconds |
-| | H265 10bit 422 | High-quality re-encode with NVENC |
-| | Audio Enhancement | Highpass/lowpass, loudnorm, denoise, compression |
-| | Interchange Formats | EDL, CSV, SRT, JSON |
-| **Utilities** | Background Worker | Single-thread queue with SSE progress |
-| | Caching | MD5-based result caching |
-| | TTS Placeholder | Edge-TTS silence generation |
-
----
-
-## Quick Start
-
-### Option 1: Download .exe (Windows, recommended)
-
-1. Download `SmartARoll_v4.0.zip` from [Releases](https://github.com/juhjuhx/Davinci-AI-edit-plugins/releases)
-2. Extract anywhere
-3. Double-click `launch.bat`
-4. Open `http://127.0.0.1:8888` in your browser
-
-### Option 2: Run from Source
-
-```bash
-git clone https://github.com/juhjuhx/Davinci-AI-edit-plugins.git
-cd Davinci-AI-edit-plugins
-pip install -r requirements.txt
-python api/app.py
+```sh
+python3 smart_aroll.py doctor
+python3 smart_aroll.py maw download
+python3 smart_aroll.py maw install --maw "$HOME/.smart-aroll-maw/upstream/MAW-Linux-x86_64-v1.13.0.AppImage"
+python3 smart_aroll.py maw launch
 ```
 
-### Option 3: CLI Mode (no GUI)
+On Windows use `py -3` or `python` in PowerShell. Windows x64 and Apple Silicon macOS download a ZIP; extract the upstream archive and use its actual executable path with `--maw`. On macOS an `.app` works for GUI launch; CLI requires the executable. Linux AppImage may need FUSE and desktop runtime libraries. Use Python 3.10+ with Tkinter accessible to Resolve for the script menu. MAW source local ASR requires its own Python 3.11+ environment. Run `doctor` before installing. After setup, double-click `launch.bat` on Windows or run `sh launch.sh` on Linux/macOS.
 
-```bash
-python api/app.py --video path/to/video.mp4 --output results/
+### The edit
+
+1. Open a disposable Resolve project and select one source clip. Launch `Workspace → Scripts → Smart A-Roll MAW`, then choose **Yes** to create a job and launch MAW. Select the original source in MAW.
+2. Use MAW's local ASR (FireRed CPU is the baseline), review AI cleanup and silence cuts. Save the MOSP project in the job directory. Keep numbers, model names, negations and intentional emphasis.
+3. Export the **remove-gaps** OTIO and matching compressed SRT from the same saved project; disable stickers/overlay tracks for this preview.
+4. In Resolve run the script again, choose **No**, select the job and export files, and confirm creation of a new timeline. Import the saved SRT manually and align it with the new timeline start. Check picture, audio, relink and frame rate before continuing.
+
+The bridge does not overwrite source media or the old timeline. A pending import receipt blocks automatic retries until you reconcile the result. The source hash may take time on large footage. MAW AI cleanup is performed in MAW; this bridge does not emulate its editor or silently send material to cloud APIs.
+
+![Review boundary and source media preservation](docs/assets/architecture.svg)
+
+### CLI and fallback
+
+```sh
+python3 smart_aroll.py maw new /path/to/source.mp4
+python3 smart_aroll.py maw validate /path/to/job /path/to/cut.otio /path/to/cut.srt
+python3 smart_aroll.py maw --help
 ```
 
----
+For the original editor, use a full repository checkout and install `requirements.txt` in a separate virtual environment, then `python smart_aroll.py legacy`. The preview `launch.bat` opens configured MAW and never kills a listener. Do not expose the legacy local server publicly. See [v4 documentation](docs/LEGACY.md).
 
-## Usage Guide
+## Requirements and compatibility
 
-### 1. Launch & Analyze
+| Platform | Candidate MAW asset | Status |
+| --- | --- | --- |
+| Linux x86_64 | AppImage | Python tests; desktop QA pending |
+| Windows x64 | ZIP | Python tests via CI configuration; desktop QA pending |
+| macOS arm64 | ZIP | Python tests via CI configuration; desktop QA pending |
+| Other architectures | Manual upstream install | Not validated |
 
-| Step | Action |
-|------|--------|
-| 1 | Run `launch.bat` or `python api/app.py` |
-| 2 | Click "Browse Video" to select your talking-head recording |
-| 3 | (Optional) Adjust settings — model size, pause gap, LLM toggle |
-| 4 | Click "Start AI Analysis" |
+The bridge needs no third-party Python package. MAW and Resolve must be installed separately; models must be prepared before offline operation. CPU is the supported baseline plan. Intel Arc acceleration, NVIDIA CUDA and macOS MPS depend on upstream backend/model support; no benchmark or acceleration guarantee. MAW uses 60 Hz OTIO rational time; actual 23.976/25/29.97/60 fps import accuracy requires real testing.
 
-### 2. Review & Adjust
+## Engineering and release policy
 
-The waveform timeline colors each segment:
-
-- **Green** — Usable speech (kept)
-- **Red** — Cut (NG, filler, commands)
-- **Orange** — Filler words / self-corrections
-- **Yellow** — Repetitions / hesitation
-- **Blue** — Silence / pauses
-
-| Key | Action |
-|-----|--------|
-| `Q` | Cut segment before cursor |
-| `W` | Cut segment after cursor |
-| `B` | Toggle razor mode (click to split) |
-| `Space` | Play/pause preview |
-| `Alt` + `+`/`-` | Zoom timeline |
-
-### 3. Export
-
-| Mode | When to Use |
-|------|-------------|
-| **DaVinci Resolve** | Need fine editing, effects, color grading |
-| **Stream Copy (lossless)** | Quick export, no quality loss |
-| **H265 10bit 422** | High-quality re-encode with NVENC |
-| **H264** | Broad compatibility |
-
----
-
-## System Requirements
-
-| Component | Minimum | Recommended |
-|-----------|---------|-------------|
-| **OS** | Windows 10 | Windows 11 / Linux / macOS |
-| **Python** | 3.10 | 3.11+ |
-| **RAM** | 8 GB | 16 GB+ |
-| **GPU** | None (CPU mode) | NVIDIA CUDA (6 GB+ VRAM) |
-| **Disk** | 2 GB free | 10 GB+ for model cache |
-| **FFmpeg** | Installed in PATH | Bundled with .exe release |
-
-### Installing FFmpeg
-
-```bash
-# Windows (winget)
-winget install ffmpeg
-
-# macOS
-brew install ffmpeg
-
-# Linux
-sudo apt install ffmpeg
+```text
+smart_aroll.py                    unified CLI
+integrations/maw-bridge/          canonical bridge + workflow skill
+  skills/smart-aroll-maw/scripts/bridge.py
+core/ api/ ui/ workers/            v4 compatibility engine
+scripts/package_preview.py         reproducible slim ZIP + SHA256
+tests_v5/                        launcher / package tests
+.github/workflows/ci.yml          read-only tests and release candidate build
 ```
 
-Or set `FFMPEG_PATH` env var pointing to your FFmpeg directory.
-
----
-
-## Project Structure
-
-```
-SmartARoll/
-├── core/
-│   ├── utils.py         # Shared utilities (clean_path, fix_dll_path, lazy_import)
-│   ├── config.py        # Nested JSON config with deep_merge + singleton
-│   ├── models.py        # Data models (SegmentType, AnalysisSegment, AnalysisResult)
-│   ├── analyzer.py      # Analyzer: Whisper → Rules → LLM pipeline
-│   ├── ffmpeg_gpu.py    # FFmpegRunner with NVENC auto-detect
-│   ├── edl.py           # EDL/CSV/SRT/Marker/Transcript exporters
-│   ├── llm.py           # llama-cpp-python LLM analyzer
-│   ├── tts.py           # Edge-TTS silence placeholder
-│   ├── enhance.py       # Audio pipeline (highpass → denoise → compress → loudnorm)
-│   └── resolve.py       # DaVinci Resolve API integration
-├── workers/
-│   └── analyze_worker.py  # Background task queue with SSE progress
-├── api/
-│   └── app.py             # Flask server (routes + CLI mode)
-├── ui/
-│   └── index.html         # Single-page WebUI application
-├── config.json            # User configuration
-├── launch.bat             # One-click launcher
-├── build.bat              # PyInstaller packaging
-├── apply_to_resolve.py    # DaVinci Console script
-├── pyproject.toml         # Project metadata + tool config
-└── docs/
-    └── screenshot.svg     # Interface preview
-```
-
----
-
-## Configuration
-
-Edit `config.json` to customize:
-
-```json
-{
-  "whisper": {
-    "model_size": "large-v3",
-    "language": "zh",
-    "device": "cuda",
-    "compute_type": "float16"
-  },
-  "analysis": {
-    "confidence_threshold": 0.2,
-    "pause_gap_sec": 2.0
-  },
-  "llm": {
-    "enabled": false,
-    "model_path": "qwen2.5-0.5b-instruct-q4_k_m.gguf"
-  },
-  "ffmpeg": {
-    "prefer_nvenc": true,
-    "crf": 23
-  }
-}
-```
-
----
-
-## FAQ
-
-### Does it work without a GPU?
-Yes. Falls back to CPU automatically. Use `tiny` or `base` Whisper models for reasonable speed.
-
-### How do I use the LLM feature?
-1. Download `qwen2.5-0.5b-instruct-q4_k_m.gguf` from HuggingFace
-2. Set `"enabled": true` and `"model_path"` in `config.json` → `llm`
-3. Install `llama-cpp-python` with CUDA support
-
-### Can I use it with Premiere / Final Cut?
-Export as EDL — most NLEs can import it.
-
-### Data privacy?
-100% offline. No data ever leaves your machine.
-
-### DaVinci Resolve not detecting the script?
-Place `apply_to_resolve.py` in `C:\ProgramData\Blackmagic Design\DaVinci Resolve\Support\Fusion\Scripts\Utility` and ensure External Scripting is set to "Local" in Preferences.
-
----
-
-## Roadmap
-
-- [x] Core analysis pipeline (Whisper + Rules + LLM)
-- [x] Web UI with timeline and preview
-- [x] DaVinci Resolve integration
-- [x] Multiple export formats
-- [ ] Multi-speaker diarization support
-- [ ] Subtitle style customization
-- [ ] Batch processing queue
-- [ ] macOS/Linux native launcher scripts
-- [ ] Plugin API for custom rules
-
----
-
-## Acknowledgments
-
-| Project | Usage |
-|---------|-------|
-| [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | CTranslate2-optimized Whisper ASR |
-| [llama-cpp-python](https://github.com/abetlen/llama-cpp-python) | Local LLM inference |
-| [Flask](https://flask.palletsprojects.com) | Web server framework |
-| [librosa](https://librosa.org) | Audio analysis and silence detection |
-| [FFmpeg](https://ffmpeg.org) | Video/audio processing |
-| [edge-tts](https://github.com/rany2/edge-tts) | Text-to-speech support |
-| [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve) | Professional editing platform |
-
----
-
-<div align="center">
-
-**Made for content creators, by a content creator.**
-
-[Report Bug](https://github.com/juhjuhx/Davinci-AI-edit-plugins/issues) · [Request Feature](https://github.com/juhjuhx/Davinci-AI-edit-plugins/issues)
-
-</div>
+See [architecture and branch policy](docs/ARCHITECTURE.md), [real workstation acceptance](integrations/maw-bridge/skills/smart-aroll-maw/references/ACCEPTANCE.md), [release notes](docs/RELEASE_NOTES.md) and [changelog](CHANGELOG.md). All artwork is original vector documentation, not a screenshot of a running application. GPL-3.0-or-later applies to this repository; MAW retains its separate AGPL-3.0-only license. [Full notices](NOTICE.md).

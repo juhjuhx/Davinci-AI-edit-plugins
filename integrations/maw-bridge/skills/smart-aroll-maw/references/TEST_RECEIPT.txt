@@ -1,0 +1,19 @@
+test_audio_mismatch (test_bridge.BridgeTests.test_audio_mismatch) ... ok
+test_cloud_opt_in (test_bridge.BridgeTests.test_cloud_opt_in) ... ok
+test_good (test_bridge.BridgeTests.test_good) ... ok
+test_import_failure (test_bridge.BridgeTests.test_import_failure) ... ok
+test_import_success (test_bridge.BridgeTests.test_import_success) ... ok
+test_local_command (test_bridge.BridgeTests.test_local_command) ... ok
+test_no_overwrite (test_bridge.BridgeTests.test_no_overwrite) ... ok
+test_no_second_import (test_bridge.BridgeTests.test_no_second_import) ... ok
+test_out_of_bounds (test_bridge.BridgeTests.test_out_of_bounds) ... ok
+test_overlap (test_bridge.BridgeTests.test_overlap) ... ok
+test_source_change (test_bridge.BridgeTests.test_source_change) ... ok
+test_subtitle_bounds (test_bridge.BridgeTests.test_subtitle_bounds) ... ok
+test_unapproved_export (test_bridge.BridgeTests.test_unapproved_export) ... ok
+test_wrong_reference (test_bridge.BridgeTests.test_wrong_reference) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.039s
+
+OK
