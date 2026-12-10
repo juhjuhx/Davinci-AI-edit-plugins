@@ -1,18 +1,13 @@
 # Changelog
 
-## v4.0.0 (2025-07)
+## 5.0.0-beta.1 (preview)
 
-### Initial Release
+- MAW v1.13.0 external process integration, unified CLI, source identity and reviewed timeline validation.
+- Keep v4 as an explicit legacy route; no change to its core API/schema.
+- Slim reproducible ZIP distribution, read-only cross-platform CI, release checksum and prerelease policy.
+- New English and Traditional Chinese documentation, original vector artwork, full GPL-3.0 license and third-party notices.
+- Real MAW/Resolve runtime, frame precision, BRAW, proxies, Arc acceleration and multi-source editing remain unverified or unsupported. No claim of stable release.
 
-- **Whisper Transcription** — supports tiny to large-v3 models with CUDA/Metal/Vulkan GPU acceleration
-- **Rules Engine** — auto-detects filler words, repeats, self-corrections, throat clearing, and editing cues (clap/cut)
-- **Optional LLM Verification** — Qwen2.5-0.5B GGUF integration via llama-cpp-python for secondary confirmation
-- **Silence Detection** — librosa-based RMS energy thresholding for pause/stop detection
-- **Web UI** — single-page application with waveform timeline, draggable panels, razor split, keyboard shortcuts
-- **DaVinci Resolve Integration** — clip coloring (green/red) + timeline markers via `apply_to_resolve.py`
-- **FFmpeg Export** — stream copy (lossless), H265 10bit 422, H264, with NVENC GPU acceleration
-- **Audio Enhancement** — highpass/lowpass filtering, loudness normalization (loudnorm), denoise, dynamic range compression
-- **EDL / CSV / SRT / JSON Export** — multiple interchange formats for external editing workflows
-- **Background Worker** — single-thread queue with SSE progress streaming to frontend
-- **Edge-TTS Support** — placeholder silence generation for cut segments
-- **Windows Installer** — PyInstaller packaging with NSIS setup builder
+## v4.0.0
+
+Existing release: faster-whisper, rule-based cleanup, optional LLM verification, Web UI, marker/export tools, FFmpeg and audio utilities. See [v4 release](https://github.com/juhjuhx/Davinci-AI-edit-plugins/releases/tag/v4.0.0) and Git history for original changes.
