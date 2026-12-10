@@ -1,4 +1,5 @@
 import os
+import json
 import subprocess
 import sys
 import tempfile
@@ -36,5 +37,5 @@ class LauncherTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 smart_aroll.configured_maw()
             exe = Path(temp) / 'MAW'; exe.touch()
-            (Path(temp) / 'config.json').write_text('{"maw": "' + exe.as_posix() + '"}')
-            self.assertEqual(smart_aroll.configured_maw(), exe)
+            (Path(temp) / 'config.json').write_text(json.dumps({'maw': str(exe)}), encoding='utf-8')
+            self.assertTrue(smart_aroll.configured_maw().samefile(exe))
