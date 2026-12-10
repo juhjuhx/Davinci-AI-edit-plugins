@@ -1,0 +1,15 @@
+{
+  "schema": "smart-aroll.profile.v1",
+  "note": "Suggested bridge workflow parameters; not MAW native preset import format.",
+  "language": "zh-TW",
+  "asr": {"preferred": "FireRedASR2-CTC", "device": "cpu", "alternatives": ["Qwen3-ASR-0.6B", "Qwen3-ASR-1.7B", "Faster-Whisper"]},
+  "profiles": {
+    "tech_review": {"pause_ms": 550, "pre_roll_ms": 100, "post_roll_ms": 150},
+    "short_video": {"pause_ms": 320, "pre_roll_ms": 60, "post_roll_ms": 90},
+    "interview": {"pause_ms": 850, "pre_roll_ms": 100, "post_roll_ms": 220}
+  },
+  "cloud_asr_default": false,
+  "review_required": true,
+  "protect": ["否定詞", "產品名稱", "型號", "數字與單位", "轉折", "比較句", "刻意強調"],
+  "outputs": ["mosp", "otio", "srt"]
+}

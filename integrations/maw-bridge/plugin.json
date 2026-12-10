@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "author": {
+    "name": "Smart A-Roll contributors"
+  },
+  "description": "Private Smart A-Roll workflow and executable local MAW to Resolve bridge, with installation, validation and acceptance tests.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "capabilities": [
+          "Interactive"
+        ],
+        "category": "Productivity",
+        "defaultPrompt": "接續 Smart A-Roll MAW 口播剪輯工程，檢查現有實機回執與下一個驗收關卡。",
+        "developerName": "Smart A-Roll contributors",
+        "displayName": "Smart A-Roll｜智能剪口播",
+        "longDescription": "本地 MAW 語音辨識、口播整理、非破壞性時間線交接與實機驗收工作流；附可執行 Python 橋接程式。",
+        "shortDescription": "MAW × Resolve 口播剪輯"
+      }
+    }
+  },
+  "name": "smart-aroll-maw",
+  "version": "0.1.0"
+}
